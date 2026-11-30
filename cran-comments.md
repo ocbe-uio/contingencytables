@@ -1,19 +1,25 @@
 Dear CRAN Team,
 this is a resubmission of package 'contingencytables'. I have added the following changes:
 
-* Fix CIs for `MiettinenNurminen_asymptotic_score_CI_difference_2x2()` (#58)
-* Fix CIs for `MOVER_R_Wilson_CI_OR_2x2()` (#59)
-* Fix default statistic for `Fisher_exact_test_2x2()` (#60)
-* Fix ties missed by `Fisher_midP_test_2x2()` and `Fisher_exact_test_2x2()` (#62)
-* Fix line break in output (#66)
-* Fix empty cells being counted as two observations (#68)
-* Fix `Exact_cond_midP_tests_rxc()` giving one-sided p-values for the linear-by-linear and Jonckheere-Terpstra tests (#69)
-* Remove unnecessary code (#73)
+* `McNemar_exact_unconditional_test_paired_2x2()` returns p-value when `Tobs`
+is NA (#61).
+* `Exact_cond_midP_tests_rxc()` handles ties better (#71).
+* `linear_by_linear_test_rxc()` properly handles non-square tables (#72).
+* Fix formatting of small p-values (#74).
+* Improve unit tests (#75).
+* Fix output of `the_rxc_table()` for `Exact_cond_midP_tests_rxc()`.
+* `McNemar_exact_unconditional_test_paired_2x2()` calculates p-value on
+matrices with large values (#81).
+* `McNemar_exact_unconditional_test_paired_2x2()` has updated documentation
+(#80).
+* `McNemar_exact_unconditional_test_paired_2x2()` calculates p-values much
+faster (#81).
+* Fix minor code smells (#91).
 
 Please upload to CRAN.
 Best, Waldir
 
-# Package contingencytables 3.1.1
+# Package contingencytables 3.1.2
 
 Reporting is done by packager version 1.15.3
 
