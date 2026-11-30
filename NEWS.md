@@ -1,3 +1,5 @@
+# contingencytables (development version)
+
 # contingencytables 3.1.2
 
 * `McNemar_exact_unconditional_test_paired_2x2()` returns p-value when `Tobs`
