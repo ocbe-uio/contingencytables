@@ -46,7 +46,6 @@ This software is open source and contributions are welcome! If you have any trou
 
 [![CRAN](https://www.r-pkg.org/badges/version/contingencytables)](https://cran.r-project.org/package=contingencytables)
 [![CRAN downloads](http://cranlogs.r-pkg.org/badges/grand-total/contingencytables)](https://cran.r-project.org/package=contingencytables)
-[![DOI](https://zenodo.org/badge/293482399.svg)](https://zenodo.org/badge/latestdoi/293482399)
 [![License: GPL-3](https://img.shields.io/badge/license-GPL--3-blue.svg)](https://cran.r-project.org/web/licenses/GPL-3)
 
 ## Development version
@@ -56,4 +55,4 @@ This software is open source and contributions are welcome! If you have any trou
 [![](https://img.shields.io/github/last-commit/ocbe-uio/contingencytables.svg)](https://github.com/ocbe-uio/contingencytables/commits/develop)
 [![](https://img.shields.io/github/languages/code-size/ocbe-uio/contingencytables.svg)](https://github.com/ocbe-uio/contingencytables)
 [![](https://codecov.io/gh/ocbe-uio/contingencytables/branch/develop/graph/badge.svg)](https://codecov.io/gh/ocbe-uio/contingencytables)
-[![CodeFactor](https://www.codefactor.io/repository/github/ocbe-uio/contingencytables/badge)](https://www.codefactor.io/repository/github/ocbe-uio/contingencytables)
+[![codecov](https://codecov.io/gh/ocbe-uio/contingencytables/graph/badge.svg?token=7URNW77TFF)](https://codecov.io/gh/ocbe-uio/contingencytables)
