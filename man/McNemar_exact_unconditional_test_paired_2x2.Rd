@@ -13,9 +13,11 @@ McNemar_exact_unconditional_test_paired_2x2(
 \arguments{
 \item{n}{the observed table (a 2x2 matrix)}
 
-\item{gamma}{parameter for the Berger and Boos procedure (default=0.0001; gamma=0: no adj)}
+\item{gamma}{parameter for the Berger and Boos procedure
+(default = 0.0001; gamma = 0 means no adj)}
 
-\item{num_pi_values}{number of values to use in the partition of the nuisance parameter space (default=1000)}
+\item{num_pi_values}{number of values to use in the partition of the
+nuisance parameter space (default = 1000)}
 }
 \value{
 An object of the \link{contingencytables_result} class,
@@ -32,9 +34,9 @@ Somewhat crude code with maximization over a simple partition of the
 nuisance parameter space into 'num_pi_values' equally spaced values
 The number may be changed. This method could be
 improved with a better algorithm for the maximization; however, it works
-well for most purposes. Try \code{showplot=1} to get an indication of
-the precision. A refinement of the maximization can be done with a manual
-restriction of the parameter space.
+well for most purposes. Try wrapping the code in \code{plot()} to get an
+indication of the precision (see example). A refinement of the maximization
+can be done with a manual restriction of the parameter space.
 }
 \examples{
 McNemar_exact_unconditional_test_paired_2x2(bentur_2009)
@@ -42,4 +44,8 @@ McNemar_exact_unconditional_test_paired_2x2(bentur_2009)
   McNemar_exact_unconditional_test_paired_2x2(cavo_2012, gamma = 0)
   McNemar_exact_unconditional_test_paired_2x2(ezra_2010)
 }
+mx <- matrix(c(12, 9, 0, 1), 2)
+mcn <- McNemar_exact_unconditional_test_paired_2x2(mx)
+mcn
+plot(mcn)
 }

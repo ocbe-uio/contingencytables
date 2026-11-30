@@ -39,15 +39,13 @@ FleissEveritt_test_paired_cxc <- function(n) {
 
   # Reference distribution: chi-squared with 2 degrees of freedom
   df <- 2
-  P <- 1 - pchisq(T0, df)
+  P <- pchisq(T0, df, lower.tail = FALSE)
 
-  return(
-    contingencytables_result(
-      list("Pvalue" = P, "T" = T0, "df" = df),
-      sprintf(
-        "The Fleiss-Everitt version of the Stuart test: P = %8.6f, T = %6.3f (df=%g)",
-        P, T0, df
-      )
+  contingencytables_result(
+    list("Pvalue" = P, "T" = T0, "df" = df),
+    sprintf(
+      "The Fleiss-Everitt version of the Stuart test: P = %8.6f, T = %6.3f (df=%g)",
+      P, T0, df
     )
   )
 }

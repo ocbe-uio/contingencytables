@@ -71,17 +71,23 @@ Exact_cond_midP_tests_rxc <- function(n) {
     T_lbl <- T_lbl^2
     T_JT <- (T_JT - E_JT)^2
 
-    P_FFH <- P_FFH + ifelse(f <= Tobs_FFH, 1, 0) * f
-    midP_FFH <- midP_FFH + ifelse(f < Tobs_FFH, 1, 0) * f + 0.5 * ifelse(f == Tobs_FFH, 1, 0) * f
+    # Treat values within relative 1e-7 as ties to absorb rounding differences;
+    # tied probability mass counts fully toward P and halfway toward mid-P.
+    tie_FFH <- abs(f - Tobs_FFH) <= 1e-7 * Tobs_FFH
+    P_FFH <- P_FFH + ifelse(f < Tobs_FFH | tie_FFH, 1, 0) * f
+    midP_FFH <- midP_FFH + ifelse(f < Tobs_FFH & !tie_FFH, 1, 0) * f + 0.5 * ifelse(tie_FFH, 1, 0) * f
 
-    P_Pearson <- P_Pearson + ifelse(T_Pearson >= Tobs_Pearson, 1, 0) * f
-    midP_Pearson <- midP_Pearson + ifelse(T_Pearson > Tobs_Pearson, 1, 0) * f + 0.5 * ifelse(T_Pearson == Tobs_Pearson, 1, 0) * f
+    tie_Pearson <- abs(T_Pearson - Tobs_Pearson) <= 1e-7 * Tobs_Pearson
+    P_Pearson <- P_Pearson + ifelse(T_Pearson > Tobs_Pearson | tie_Pearson, 1, 0) * f
+    midP_Pearson <- midP_Pearson + ifelse(T_Pearson > Tobs_Pearson & !tie_Pearson, 1, 0) * f + 0.5 * ifelse(tie_Pearson, 1, 0) * f
 
-    P_LR <- P_LR + ifelse(T_LR >= Tobs_LR, 1, 0) * f
-    midP_LR <- midP_LR + ifelse(T_LR > Tobs_LR, 1, 0) * f + 0.5 * ifelse(T_LR == Tobs_LR, 1, 0) * f
+    tie_LR <- abs(T_LR - Tobs_LR) <= 1e-7 * Tobs_LR
+    P_LR <- P_LR + ifelse(T_LR > Tobs_LR | tie_LR, 1, 0) * f
+    midP_LR <- midP_LR + ifelse(T_LR > Tobs_LR & !tie_LR, 1, 0) * f + 0.5 * ifelse(tie_LR, 1, 0) * f
 
-    P_KW <- P_KW + ifelse(T_KW >= Tobs_KW, 1, 0) * f
-    midP_KW <- midP_KW + ifelse(T_KW > Tobs_KW, 1, 0) * f + 0.5 * ifelse(T_KW == Tobs_KW, 1, 0) * f
+    tie_KW <- abs(T_KW - Tobs_KW) <= 1e-7 * Tobs_KW
+    P_KW <- P_KW + ifelse(T_KW > Tobs_KW | tie_KW, 1, 0) * f
+    midP_KW <- midP_KW + ifelse(T_KW > Tobs_KW & !tie_KW, 1, 0) * f + 0.5 * ifelse(tie_KW, 1, 0) * f
 
     # Mirror tables have equal T_linear up to rounding, also when T_linear is 0
     tie_lbl <- abs(T_lbl - Tobs_lbl) <= 1e-7 * Tobs_lbl + 1e-12
@@ -121,7 +127,7 @@ Exact_cond_midP_tests_rxc <- function(n) {
     cat_sprintf("Exact Jonckheere-Terpstra:   P = %9.7f\n", P_JT)
     cat_sprintf("Mid-P Jonckheere-Terpstra:   P = %9.7f\n", midP_JT)
   }
-  return(contingencytables_result(results, print_fun))
+  contingencytables_result(results, print_fun)
 }
 
 find_possible_tables_3x2 <- function(nip, npj) {
@@ -136,7 +142,7 @@ find_possible_tables_3x2 <- function(nip, npj) {
       tables <- rbind(tables, x)
     }
   }
-  return(tables)
+  tables
 }
 
 find_possible_tables_3x3 <- function(nip, npj) {
@@ -156,7 +162,7 @@ find_possible_tables_3x3 <- function(nip, npj) {
       }
     }
   }
-  return(tables)
+  tables
 }
 
 test_statisticsEcmt <- function(x, N, r, c, nip, npj) {
@@ -167,7 +173,7 @@ test_statisticsEcmt <- function(x, N, r, c, nip, npj) {
   T_KW <- KruskalWallis_statistic(x, N, r, c, nip, npj)
   T_lbl <- linear_by_linear_statistic(x, N, r, c)
   T_JT <- Jonckheere_Terpstra_statistic(x, r, c, nip)
-  return(list(T_FFH, T_Pearson, T_LR, T_KW, T_lbl, T_JT))
+  list(T_FFH, T_Pearson, T_LR, T_KW, T_lbl, T_JT)
 }
 
 Pearson_LR_statistics <- function(x, N, r, c, nip, npj) {
@@ -186,7 +192,7 @@ Pearson_LR_statistics <- function(x, N, r, c, nip, npj) {
     }
   }
   T_LR <- 2 * T_LR
-  return(list(T_Pearson, T_LR))
+  list(T_Pearson, T_LR)
 }
 
 KruskalWallis_statistic <- function(x, N, r, c, nip, npj) {
@@ -203,8 +209,7 @@ KruskalWallis_statistic <- function(x, N, r, c, nip, npj) {
   for (i in 1:r) {
     T0 <- T0 + nip[i] * (R[i] / nip[i] - (N + 1) / 2)^2
   }
-  T0 <- T0 * 12 / (N * (N + 1) * CorrectionTerm)
-  return(T0)
+  T0 * 12 / (N * (N + 1) * CorrectionTerm)
 }
 
 #' @importFrom stats cor
@@ -212,8 +217,7 @@ linear_by_linear_statistic <- function(x, N, r, c) {
   # Use equally-spaced scores for both rows and columns
   dat <- to_long(x, 1:r, 1:c)
   r <- cor(dat$Y1, dat$Y2)
-  T0 <- sqrt(N - 1) * r
-  return(T0)
+  sqrt(N - 1) * r
 }
 
 Jonckheere_Terpstra_statistic <- function(x, r, c, nip) {
@@ -241,7 +245,5 @@ Jonckheere_Terpstra_statistic <- function(x, r, c, nip) {
   }
 
   # The Jonckheere-Terpstra test statistic
-  T0 <- sum(U)
-
-  return(T0)
+  sum(U)
 }

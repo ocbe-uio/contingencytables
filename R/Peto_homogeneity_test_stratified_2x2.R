@@ -39,12 +39,11 @@ Peto_homogeneity_test_stratified_2x2 <- function(n) {
   # The two-sided P-value (reference distribution: chi-squared with K - 1
   # degrees of freedom)
   df <- K - 1
-  P <- 1 - pchisq(T0, df)
+  P <- pchisq(T0, df, lower.tail = FALSE)
 
-  return(
-    contingencytables_result(
-      list("Pvalue" = P, "T" = T0, "df" = df),
-      sprintf("The Peto test: P = %7.5f, T0 = %5.3f (df = %i)", P, T0, df)
-    )
+  contingencytables_result(
+    list("Pvalue" = P, "T" = T0, "df" = df),
+    sprintf("The Peto test: P = %7.5f, T0 = %5.3f (df = %i)", P, T0, df)
   )
+
 }

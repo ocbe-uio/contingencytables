@@ -1,3 +1,20 @@
+# contingencytables 3.1.2
+
+* `McNemar_exact_unconditional_test_paired_2x2()` returns p-value when `Tobs`
+is NA (#61).
+* `Exact_cond_midP_tests_rxc()` handles ties better (#71).
+* `linear_by_linear_test_rxc()` properly handles non-square tables (#72).
+* Fix formatting of small p-values (#74).
+* Improve unit tests (#75).
+* Fix output of `the_rxc_table()` for `Exact_cond_midP_tests_rxc()`.
+* `McNemar_exact_unconditional_test_paired_2x2()` calculates p-value on
+matrices with large values (#81).
+* `McNemar_exact_unconditional_test_paired_2x2()` has updated documentation
+(#80).
+* `McNemar_exact_unconditional_test_paired_2x2()` calculates p-values much
+faster (#81).
+* Fix minor code smells (#91).
+
 # contingencytables 3.1.1
 
 * Fix CIs for `MiettinenNurminen_asymptotic_score_CI_difference_2x2()` (#58)

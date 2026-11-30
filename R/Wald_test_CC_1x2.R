@@ -39,7 +39,7 @@ Wald_test_CC_1x2 <- function(X, n, pi0) {
   }
 
   # The two-sided P-value (reference distribution: standard normal)
-  P <- 2 * (1 - pnorm(abs(Z), 0, 1))
+  P <- 2 * pnorm(abs(Z), 0, 1, lower.tail = FALSE)
 
   printresults <- function() {
     sprintf(
@@ -49,5 +49,5 @@ Wald_test_CC_1x2 <- function(X, n, pi0) {
 
   res <- list(P, Z)
   names(res) <- c("Pvalue", "Z")
-  return(contingencytables_result(res, printresults))
+  contingencytables_result(res, printresults)
 }

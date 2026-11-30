@@ -2,47 +2,48 @@
 #' @description The McNemar exact unconditional test
 #' @description Described in Chapter 8 "The Paired 2x2 Table"
 #' @param n the observed table (a 2x2 matrix)
-#' @param gamma parameter for the Berger and Boos procedure (default=0.0001; gamma=0: no adj)
-#' @param num_pi_values number of values to use in the partition of the nuisance parameter space (default=1000)
+#' @param gamma parameter for the Berger and Boos procedure
+#'   (default = 0.0001; gamma = 0 means no adj)
+#' @param num_pi_values number of values to use in the partition of the
+#'   nuisance parameter space (default = 1000)
 #' @examples
 #' McNemar_exact_unconditional_test_paired_2x2(bentur_2009)
 #' \dontrun{
 #'   McNemar_exact_unconditional_test_paired_2x2(cavo_2012, gamma = 0)
 #'   McNemar_exact_unconditional_test_paired_2x2(ezra_2010)
 #' }
+#' mx <- matrix(c(12, 9, 0, 1), 2)
+#' mcn <- McNemar_exact_unconditional_test_paired_2x2(mx)
+#' mcn
+#' plot(mcn)
 #' @export
 #' @note Somewhat crude code with maximization over a simple partition of the
 #' nuisance parameter space into 'num_pi_values' equally spaced values
 #' The number may be changed. This method could be
 #' improved with a better algorithm for the maximization; however, it works
-#' well for most purposes. Try \code{showplot=1} to get an indication of
-#' the precision. A refinement of the maximization can be done with a manual
-#' restriction of the parameter space.
+#' well for most purposes. Try wrapping the code in `plot()` to get an
+#' indication of the precision (see example). A refinement of the maximization
+#' can be done with a manual restriction of the parameter space.
 #' @importFrom graphics segments
 #' @return An object of the [contingencytables_result] class,
 #' basically a subclass of [base::list()]. Use the [utils::str()] function
 #' to see the specific elements returned.
-McNemar_exact_unconditional_test_paired_2x2 <- function(n, gamma = 0.0001, num_pi_values = 1000L) {
+McNemar_exact_unconditional_test_paired_2x2 <- function(
+  n, gamma = 0.0001, num_pi_values = 1000L
+) {
   validateArguments(mget(ls()))
   N <- sum(n)
 
-  # Calculate and store the trinomial coefficients needed
-  trinomcoeffs <- matrix(0, N + 1, N + 1)
-  for (x12 in 0:N) {
-    for (x21 in 0:(N - x12)) {
-      trinomcoeffs[x12 + 1, x21 + 1] <- factorial(N) / (factorial(x12) * factorial(x21) * factorial(N - x12 - x21))
-    }
-  }
-
-  # Find the tables that agree equally or less with H0 as the observed
-  tables <- matrix(0, N + 1, N + 1)
+  # Conditional on the number of discordant pairs, x12 is binomial(d, 1/2).
+  # Compute the extreme-table probability once for each possible d.
   Tobs <- test_statistic.2(n[1, 2], n[2, 1])
-  for (x12 in 0:N) {
-    for (x21 in 0:(N - x12)) {
-      T0 <- test_statistic.2(x12, x21)
-      if (!is.na(T0) && T0 >= Tobs) {
-        tables[x12 + 1, x21 + 1] <- 1
-      }
+  conditional <- numeric(N + 1)
+  if (!is.nan(Tobs)) {
+    for (d in seq_len(N)) {
+      x12 <- 0:d
+      x21 <- d - x12
+      extreme <- test_statistic.2(x12, x21) >= Tobs
+      conditional[d + 1] <- sum(stats::dbinom(x12[extreme], d, 0.5))
     }
   }
 
@@ -59,10 +60,9 @@ McNemar_exact_unconditional_test_paired_2x2 <- function(n, gamma = 0.0001, num_p
   }
 
   # Calculate the P-value corresponding to each value of the nuisance parameter
-  Pvalues <- rep(0, length(pivalues))
-  for (i in seq_along(pivalues)) {
-    Pvalues[i] <- calculate_Pvalue.2(pivalues[i], tables, trinomcoeffs, N)
-  }
+  Pvalues <- vapply(pivalues, function(pi) {
+    sum(conditional * stats::dbinom(0:N, N, pi))
+  }, numeric(1))
 
   # Let the exact unconditional P-value equal the maximum of the P-values
   P <- max(Pvalues)
@@ -72,37 +72,21 @@ McNemar_exact_unconditional_test_paired_2x2 <- function(n, gamma = 0.0001, num_p
   P <- min(P + gamma, 1)
 
   # Handle cases where the P-value is not computable
-  if (sum(tables) == 0) {
+  if (is.nan(Tobs)) {
     P <- 1.0
   }
 
-  return(
-    contingencytables_result(
-      list("Pvalue" = P, "Pvalues" = Pvalues, "pi_values" = pivalues),
-      sprintf("The McNemar exact unconditional test: P = %8.6f", P)
-    )
+  contingencytables_result(
+    list("Pvalue" = P, "Pvalues" = Pvalues, "pi_values" = pivalues),
+    sprintf("The McNemar exact unconditional test: P = %8.6f", P)
   )
+
 }
 
-
-
-# ==================================================================
-calculate_Pvalue.2 <- function(pivalue, tables, trinomcoeffs, N) {
-  Pvalue <- 0
-  for (x12 in 0:N) {
-    for (x21 in 0:(N - x12)) {
-      if (tables[x12 + 1, x21 + 1] == 1) {
-        Pvalue <- Pvalue + trinomcoeffs[x12 + 1, x21 + 1] * ((pivalue / 2)^(x12 + x21)) * ((1 - pivalue)^(N - x12 - x21))
-      }
-    }
-  }
-  return(Pvalue)
-}
 
 
 # ===================================
 test_statistic.2 <- function(x12, x21) {
   # This is the T version of the statistic, not the Z version
-  T0 <- ((x12 - x21)^2) / (x12 + x21)
-  return(T0)
+  (x12 - x21)^2 / (x12 + x21)
 }
